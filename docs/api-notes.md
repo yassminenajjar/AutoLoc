@@ -90,4 +90,8 @@ Les recherches dérivées (Keywords), toutes disponibles depuis Swagger UI :
 | `GET /api/vehicules/recherche/agence/{agenceId}` | Par identifiant d'agence |
 | `GET /api/vehicules/recherche/sans-agence` | Sans agence |
 
+`GET /api/vehicules/{id}` et la réponse du POST exposent le DTO détaillé, avec
+tarif journalier, nom de l'agence et libellés des équipements. Les listes et
+les recherches K1 à K10 utilisent le DTO résumé comme prévu dans le TP.
+
 Swagger UI : `http://localhost:8081/api/swagger-ui.html`.
