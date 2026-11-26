@@ -65,3 +65,29 @@ paramètre et sa réponse documentée.
    et peut créer des cycles. La composition Contrat-Paiement utilise les
    références Jackson, tandis que les collections inverses d'Agence sont
    ignorées car elles ne font pas partie du payload de création.
+
+## F. Atelier Vehicule DTO, validation et Keywords (étapes 1 à 6)
+
+Les routes de lecture véhicule exposent `VehiculeResponseDTO` pour le détail et
+`VehiculeResumeDTO` pour les listes. Le POST `/api/vehicules` prend un
+`VehiculeRequestDTO`, valide ses champs et renvoie 201 ; l'immatriculation suit
+le format `120TU1001`, la catégorie et l'agence sont obligatoires et le tarif
+doit être strictement positif. Les erreurs de validation sont renvoyées en 400
+sous la forme `{ "champ": "message" }`, et une agence inexistante renvoie 404.
+
+Les recherches dérivées (Keywords), toutes disponibles depuis Swagger UI :
+
+| Route | Recherche |
+| --- | --- |
+| `GET /api/vehicules/recherche/marque/{marque}` | Par marque |
+| `GET /api/vehicules/recherche/categorie/{categorie}/statut/{statut}` | Par catégorie et statut |
+| `GET /api/vehicules/recherche/tarif/{min}/{max}` | Par intervalle de tarif, par prix croissant |
+| `GET /api/vehicules/recherche/modele/{motCle}` | Modèle contenant le mot-clé, sans casse |
+| `GET /api/vehicules/recherche/categories/{categories}` | Liste de catégories séparées par des virgules |
+| `GET /api/vehicules/recherche/immatriculation/{immatriculation}/existe` | Vérifie l'immatriculation |
+| `GET /api/vehicules/recherche/statut/{statut}/nombre` | Compte par statut |
+| `GET /api/vehicules/recherche/trois-moins-chers` | Trois véhicules les moins chers |
+| `GET /api/vehicules/recherche/agence/{agenceId}` | Par identifiant d'agence |
+| `GET /api/vehicules/recherche/sans-agence` | Sans agence |
+
+Swagger UI : `http://localhost:8081/api/swagger-ui.html`.

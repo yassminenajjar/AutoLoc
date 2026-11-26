@@ -7,12 +7,18 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
+import tn.esprit.autoloc.web.dto.VehiculeResponseDTO;
+import tn.esprit.autoloc.web.dto.VehiculeResumeDTO;
+import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +26,7 @@ public class VehiculeServiceImpl extends AbstractCrudService<Vehicule> implement
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
+    private final VehiculeMapper vehiculeMapper;
 
     @Override
     public Vehicule create(Vehicule vehicule) {
@@ -29,18 +36,96 @@ public class VehiculeServiceImpl extends AbstractCrudService<Vehicule> implement
     }
 
     @Override
-    public Vehicule findById(Long id) {
-        return findById(vehiculeRepository, id, "Vehicule");
+    @Transactional
+    public VehiculeResponseDTO create(VehiculeRequestDTO dto) {
+        if (vehiculeRepository.existsByImmatriculation(dto.immatriculation())) {
+            throw new IllegalArgumentException(
+                    "L'immatriculation " + dto.immatriculation() + " est déjà utilisée");
+        }
+        Agence agence = agenceRepository.findById(dto.agenceId())
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", dto.agenceId()));
+        Vehicule vehicule = vehiculeMapper.toEntity(dto);
+        vehicule.setAgence(agence);
+        return vehiculeMapper.toDto(vehiculeRepository.save(vehicule));
     }
 
     @Override
-    public List<Vehicule> findAll() {
-        return findAll(vehiculeRepository);
+    @Transactional(readOnly = true)
+    public VehiculeResponseDTO findById(Long id) {
+        return vehiculeMapper.toDto(findEntityById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findAll() {
+        return toResumeDtos(vehiculeRepository.findAll());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByMarque(String marque) {
+        return toResumeDtos(vehiculeRepository.findByMarque(marque));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByCategorieAndStatut(
+            CategorieVehicule categorie, StatutVehicule statut) {
+        return toResumeDtos(vehiculeRepository.findByCategorieAndStatut(categorie, statut));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByTarifJournalierBetween(BigDecimal min, BigDecimal max) {
+        return toResumeDtos(
+                vehiculeRepository.findByTarifJournalierBetweenOrderByTarifJournalierAsc(min, max));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByModeleContainingIgnoreCase(String motCle) {
+        return toResumeDtos(vehiculeRepository.findByModeleContainingIgnoreCase(motCle));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByCategories(List<CategorieVehicule> categories) {
+        return toResumeDtos(vehiculeRepository.findByCategorieIn(categories));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByImmatriculation(String immatriculation) {
+        return vehiculeRepository.existsByImmatriculation(immatriculation);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countByStatut(StatutVehicule statut) {
+        return vehiculeRepository.countByStatut(statut);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findThreeCheapest() {
+        return toResumeDtos(vehiculeRepository.findTop3ByOrderByTarifJournalierAsc());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByAgenceId(Long agenceId) {
+        return toResumeDtos(vehiculeRepository.findByAgence_IdAgence(agenceId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findWithoutAgence() {
+        return toResumeDtos(vehiculeRepository.findByAgenceIsNull());
     }
 
     @Override
     public Vehicule update(Long id, Vehicule vehicule) {
-        Vehicule existing = findById(id);
+        Vehicule existing = findEntityById(id);
         validate(vehicule);
         existing.setImmatriculation(vehicule.getImmatriculation());
         existing.setMarque(vehicule.getMarque());
@@ -62,9 +147,9 @@ public class VehiculeServiceImpl extends AbstractCrudService<Vehicule> implement
     @Override
     @Transactional
     public Vehicule assignAgence(Long vehiculeId, Long agenceId) {
-        Vehicule vehicule = findById(vehiculeId);
+        Vehicule vehicule = findEntityById(vehiculeId);
         Agence agence = agenceRepository.findById(agenceId)
-                .orElseThrow(() -> new ResourceNotFoundException("Agence", agenceId));
+            .orElseThrow(() -> new ResourceNotFoundException("Agence", agenceId));
         vehicule.setAgence(agence);
         return vehiculeRepository.save(vehicule);
     }
@@ -72,7 +157,7 @@ public class VehiculeServiceImpl extends AbstractCrudService<Vehicule> implement
     @Override
     @Transactional
     public Vehicule assignEquipment(Long idVehicule, Long idEquipment) {
-        Vehicule vehicule = findById(idVehicule);
+        Vehicule vehicule = findEntityById(idVehicule);
         Equipement equipement = equipementRepository.findById(idEquipment)
                 .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipment));
         if (vehicule.getEquipements() == null) {
@@ -88,7 +173,7 @@ public class VehiculeServiceImpl extends AbstractCrudService<Vehicule> implement
     @Override
     @Transactional
     public Vehicule unassignEquipment(Long idVehicule, Long idEquipment) {
-        Vehicule vehicule = findById(idVehicule);
+        Vehicule vehicule = findEntityById(idVehicule);
         equipementRepository.findById(idEquipment)
                 .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipment));
         if (vehicule.getEquipements() != null) {
@@ -129,5 +214,13 @@ public class VehiculeServiceImpl extends AbstractCrudService<Vehicule> implement
                 && vehicule.getTarifJournalier().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Le tarif journalier ne peut pas etre negatif");
         }
+    }
+
+    private Vehicule findEntityById(Long id) {
+        return findById(vehiculeRepository, id, "Vehicule");
+    }
+
+    private List<VehiculeResumeDTO> toResumeDtos(List<Vehicule> vehicules) {
+        return vehiculeMapper.toResumeDtoList(vehicules);
     }
 }
