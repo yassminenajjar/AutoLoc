@@ -17,6 +17,8 @@ public interface VehiculeMapper {
     @Mapping(target = "equipements", source = "equipements")
     VehiculeResponseDTO toDto(Vehicule vehicule);
 
+    List<VehiculeResponseDTO> toDtoList(List<Vehicule> vehicules);
+
     @Mapping(target = "id", source = "idVehicule")
     VehiculeResumeDTO toResumeDto(Vehicule vehicule);
 

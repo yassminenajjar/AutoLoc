@@ -23,7 +23,6 @@ import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResponseDTO;
-import tn.esprit.autoloc.web.dto.VehiculeResumeDTO;
 
 @RestController
 @RequestMapping("/vehicules")
@@ -44,34 +43,34 @@ public class VehiculeController {
     }
 
     @GetMapping
-    public List<VehiculeResumeDTO> findAll() {
+    public List<VehiculeResponseDTO> findAll() {
         return vehiculeService.findAll();
     }
 
     @GetMapping("/recherche/marque/{marque}")
-    public List<VehiculeResumeDTO> findByMarque(@PathVariable String marque) {
+    public List<VehiculeResponseDTO> findByMarque(@PathVariable String marque) {
         return vehiculeService.findByMarque(marque);
     }
 
     @GetMapping("/recherche/categorie/{categorie}/statut/{statut}")
-    public List<VehiculeResumeDTO> findByCategorieAndStatut(
+    public List<VehiculeResponseDTO> findByCategorieAndStatut(
             @PathVariable CategorieVehicule categorie, @PathVariable StatutVehicule statut) {
         return vehiculeService.findByCategorieAndStatut(categorie, statut);
     }
 
     @GetMapping("/recherche/tarif/{min}/{max}")
-    public List<VehiculeResumeDTO> findByTarifJournalierBetween(
+    public List<VehiculeResponseDTO> findByTarifJournalierBetween(
             @PathVariable BigDecimal min, @PathVariable BigDecimal max) {
         return vehiculeService.findByTarifJournalierBetween(min, max);
     }
 
     @GetMapping("/recherche/modele/{motCle}")
-    public List<VehiculeResumeDTO> findByModeleContainingIgnoreCase(@PathVariable String motCle) {
+    public List<VehiculeResponseDTO> findByModeleContainingIgnoreCase(@PathVariable String motCle) {
         return vehiculeService.findByModeleContainingIgnoreCase(motCle);
     }
 
     @GetMapping("/recherche/categories/{categories}")
-    public List<VehiculeResumeDTO> findByCategories(@PathVariable String categories) {
+    public List<VehiculeResponseDTO> findByCategories(@PathVariable String categories) {
         List<CategorieVehicule> values = Arrays.stream(categories.split(","))
                 .map(CategorieVehicule::valueOf)
                 .toList();
@@ -89,22 +88,22 @@ public class VehiculeController {
     }
 
     @GetMapping("/recherche/trois-moins-chers")
-    public List<VehiculeResumeDTO> findThreeCheapest() {
+    public List<VehiculeResponseDTO> findThreeCheapest() {
         return vehiculeService.findThreeCheapest();
     }
 
     @GetMapping("/recherche/agence/{agenceId}")
-    public List<VehiculeResumeDTO> findByAgenceId(@PathVariable Long agenceId) {
+    public List<VehiculeResponseDTO> findByAgenceId(@PathVariable Long agenceId) {
         return vehiculeService.findByAgenceId(agenceId);
     }
 
     @GetMapping("/recherche/sans-agence")
-    public List<VehiculeResumeDTO> findWithoutAgence() {
+    public List<VehiculeResponseDTO> findWithoutAgence() {
         return vehiculeService.findWithoutAgence();
     }
 
     @PutMapping("/{id}")
-    public Vehicule update(@PathVariable Long id, @RequestBody Vehicule vehicule) {
+    public VehiculeResponseDTO update(@PathVariable Long id, @RequestBody Vehicule vehicule) {
         return vehiculeService.update(id, vehicule);
     }
 
@@ -115,12 +114,13 @@ public class VehiculeController {
     }
 
     @PutMapping("/{vehiculeId}/agence/{agenceId}")
-    public Vehicule assignAgence(@PathVariable Long vehiculeId, @PathVariable Long agenceId) {
+    public VehiculeResponseDTO assignAgence(
+            @PathVariable Long vehiculeId, @PathVariable Long agenceId) {
         return vehiculeService.assignAgence(vehiculeId, agenceId);
     }
 
     @PutMapping("/{vehiculeId}/equipement/{equipementId}")
-    public Vehicule assignEquipment(
+    public VehiculeResponseDTO assignEquipment(
             @PathVariable Long vehiculeId, @PathVariable Long equipementId) {
         return vehiculeService.assignEquipment(vehiculeId, equipementId);
     }
@@ -134,7 +134,7 @@ public class VehiculeController {
 
     @PostMapping("/agence/{agenceId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule addAndAssignAgence(
+    public VehiculeResponseDTO addAndAssignAgence(
             @RequestBody Vehicule vehicule, @PathVariable Long agenceId) {
         return vehiculeService.addAndAssignAgence(vehicule, agenceId);
     }

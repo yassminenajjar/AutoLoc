@@ -68,9 +68,10 @@ paramètre et sa réponse documentée.
 
 ## F. Atelier Vehicule DTO, validation et Keywords (étapes 1 à 6)
 
-Les routes de lecture véhicule exposent `VehiculeResponseDTO` pour le détail et
-`VehiculeResumeDTO` pour les listes. Le POST `/api/vehicules` prend un
-`VehiculeRequestDTO`, valide ses champs et renvoie 201 ; l'immatriculation suit
+Les endpoints qui renvoient un véhicule exposent `VehiculeResponseDTO`, y compris
+les listes, recherches K1 à K10 et opérations d'affectation. Le POST
+`/api/vehicules` prend un `VehiculeRequestDTO`, valide ses champs et renvoie 201 ;
+l'immatriculation suit
 le format `120TU1001`, la catégorie et l'agence sont obligatoires et le tarif
 doit être strictement positif. Les erreurs de validation sont renvoyées en 400
 sous la forme `{ "champ": "message" }`, et une agence inexistante renvoie 404.
@@ -90,8 +91,8 @@ Les recherches dérivées (Keywords), toutes disponibles depuis Swagger UI :
 | `GET /api/vehicules/recherche/agence/{agenceId}` | Par identifiant d'agence |
 | `GET /api/vehicules/recherche/sans-agence` | Sans agence |
 
-`GET /api/vehicules/{id}` et la réponse du POST exposent le DTO détaillé, avec
-tarif journalier, nom de l'agence et libellés des équipements. Les listes et
-les recherches K1 à K10 utilisent le DTO résumé comme prévu dans le TP.
+Le détail du véhicule et les recherches qui renvoient des véhicules affichent
+tarif journalier, nom de l'agence et libellés des équipements. Les routes K6 et
+K7 conservent leurs réponses booléenne et numérique.
 
 Swagger UI : `http://localhost:8081/api/swagger-ui.html`.
